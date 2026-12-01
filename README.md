@@ -4,6 +4,8 @@
 
 TokenSieve is a local-first desktop application and CLI that reduces the token size of prompts, documents, logs, JSON/CSV files, and images before you send them to an AI model — while showing you exactly what changed.
 
+![TokenSieve Optimizer](docs/screenshots/optimizer.png)
+
 No account. No API key. No cloud processing. Your content stays on your machine.
 
 **Status: Early MVP — Windows v0.1.0 released.** The engine, CLI, UI, and desktop backend have been built and tested. Windows x64 installers are available. Linux and macOS release builds still need verification.
