@@ -1,0 +1,35 @@
+# Builds installers on tags (v*). NOT yet run. Code signing/notarization needs secrets you must supply:
+#   Windows: a code-signing certificate (otherwise SmartScreen warns).
+#   macOS: Apple Developer ID certificate + notarization credentials (APPLE_CERTIFICATE, APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID).
+# Without them the bundles are unsigned and macOS Gatekeeper will block them by default.
+name: Release
+on:
+  push: { tags: ["v*"] }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, args: "" }
+          - { os: windows-latest, args: "" }
+          - { os: macos-latest, args: "--target aarch64-apple-darwin" }
+          - { os: macos-13, args: "--target x86_64-apple-darwin" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin' || (matrix.os == 'macos-13' && 'x86_64-apple-darwin' || '') }}" }
+      - uses: Swatinem/rust-cache@v2
+      - if: matrix.os == 'ubuntu-22.04'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: "TokenSieve ${{ github.ref_name }}"
+          releaseDraft: true
+          args: ${{ matrix.args }}

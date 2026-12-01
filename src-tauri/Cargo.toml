@@ -1,0 +1,25 @@
+[package]
+name = "tokensieve-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "TokenSieve desktop application (Tauri shell around the Rust engine)"
+
+[lib]
+name = "tokensieve_app_lib"
+crate-type = ["rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tokensieve-core = { path = "../crates/tokensieve-core" }
+tokensieve-document = { path = "../crates/tokensieve-document" }
+tokensieve-image = { path = "../crates/tokensieve-image" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true
+base64 = "0.22"
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }

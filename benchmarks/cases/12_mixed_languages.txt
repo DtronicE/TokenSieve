@@ -1,0 +1,5 @@
+Tafadhali andika programu ya Rust. Tafadhali andika programu ya Rust.
+
+مرحبا، من فضلك اكتب برنامجا بلغة روست. يجب ألا يستخدم الكود unsafe.
+
+Please write it in English too. The limit is 25 users.

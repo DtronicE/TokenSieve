@@ -1,0 +1,1 @@
+You must use TCP for the transport layer. The team lead said do not use TCP for the transport layer. The timeout must be 30 seconds.

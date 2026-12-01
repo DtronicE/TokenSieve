@@ -1,0 +1,9 @@
+Section 1. Background: the study followed 120 participants for 18 months and measured sleep in hours.
+
+Section 2. Methods: participants were randomized 1:1. The primary outcome was sleep duration; p < 0.05 was significant.
+
+Section 3. Results: mean sleep rose by 0.8 hours (95% CI 0.5 to 1.1). Dropout was 12%.
+
+Section 4. Background: the study followed 120 participants for 18 months and measured sleep in hours.
+
+Section 5. Discussion: effects were similar across ages. The limitations include self-report and a single site.

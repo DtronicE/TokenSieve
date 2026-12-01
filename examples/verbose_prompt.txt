@@ -1,0 +1,9 @@
+Hi Claude, I hope this message finds you well. I was wondering if you could please help me write a Rust program using Tokio.
+
+Please note that it is very important that the program does not use unsafe code. It must work on Windows. Use TCP, not UDP. It should reconnect automatically. Do not use cloud services.
+
+As I mentioned above, the program should basically connect to a server at 10.0.0.5:9000 and, in order to stay alive, send a heartbeat every 30 seconds. The config file lives at /etc/app/config.toml.
+
+Please note that it is very important that the program does not use unsafe code. It must work on Windows.
+
+Thanks in advance!

@@ -1,0 +1,11 @@
+Hello! I hope you are doing well. I was wondering if you could please help me design a REST API for a library system.
+
+Please note that it is very important that the API uses JSON only. It must support pagination with at most 50 items per page. Do not expose internal IDs. Authentication should use OAuth 2.0.
+
+The system stores books, authors and loans. Each book has an ISBN-13, a title, and up to 5 authors. Loans last 14 days and can be renewed at most 2 times.
+
+In order to keep things simple, the API should basically have endpoints for books, authors and loans. Please note that it is very important that every endpoint returns ISO 8601 dates.
+
+Please note that it is very important that the API uses JSON only. It must support pagination with at most 50 items per page.
+
+Thanks in advance for your help!

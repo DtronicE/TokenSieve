@@ -1,0 +1,11 @@
+[package]
+name = "tokensieve-tokenizer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tokenizer abstraction for TokenSieve: exact (OpenAI BPE) and clearly-labelled approximate counters. Fully offline."
+
+[dependencies]
+serde.workspace = true
+once_cell.workspace = true
+tiktoken-rs = "0.6"

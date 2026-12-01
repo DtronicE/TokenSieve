@@ -1,0 +1,17 @@
+[package]
+name = "tokensieve-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "TokenSieve optimization engine: constraint-aware, local, Tauri-independent."
+
+[dependencies]
+tokensieve-tokenizer = { path = "../tokensieve-tokenizer" }
+serde.workspace = true
+serde_json = { version = "1", features = ["preserve_order", "arbitrary_precision"] }
+thiserror.workspace = true
+regex.workspace = true
+once_cell.workspace = true
+unicode-segmentation.workspace = true
+similar = "2"
+tracing.workspace = true

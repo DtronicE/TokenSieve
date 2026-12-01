@@ -1,0 +1,11 @@
+REQ-1 The grounding conductor shall be at least 6 mm2 copper. The grounding resistance must not exceed 5 ohms.
+
+REQ-2 All enclosures shall be bonded within 30 seconds of installation inspection. Testing shall occur at least once every 12 months.
+
+REQ-3 The supply voltage shall be 230 V +/- 10% at 50 Hz.
+
+Informational note: the cafeteria is open from 8 to 4. The parking lot is closed on Sundays.
+
+Informational note: the cafeteria is open from 8 to 4. The parking lot is closed on Sundays.
+
+REQ-4 The grounding conductor shall be at least 6 mm2 copper. The grounding resistance must not exceed 5 ohms.
