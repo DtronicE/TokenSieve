@@ -1,59 +1,201 @@
 # TokenSieve
 
-**Keep the meaning. Cut the tokens.** A local-first desktop app and CLI that shrinks prompts, documents, logs, JSON/CSV and images *before* you send them to an AI model — with a visible report of everything that changed. No account, no API key, no network.
+**Keep the meaning. Cut the tokens.**
 
-> Status: **MVP, not production-hardened.** Engine, CLI, UI and desktop backend are built and tested on Linux. Windows/macOS builds and installers have **not** been produced or tested. See [Known limitations](#known-limitations).
+TokenSieve is a local-first desktop application and CLI that reduces the token size of prompts, documents, logs, JSON/CSV files, and images before you send them to an AI model — while showing you exactly what changed.
 
-![Optimizer](docs/screenshots/optimizer.png)
+No account. No API key. No cloud processing. Your content stays on your machine.
+
+**Status: Early MVP — Windows v0.1.0 released.** The engine, CLI, UI, and desktop backend have been built and tested. Windows x64 installers are available. Linux and macOS release builds still need verification.
+
+## Download TokenSieve
+
+**Latest release: [TokenSieve v0.1.0](https://github.com/DtronicE/TokenSieve/releases/tag/v0.1.0)**
+
+Windows users can download either installer:
+
+| Installer | Description |
+|---|---|
+| [Windows Setup (.exe)](https://github.com/DtronicE/TokenSieve/releases/download/v0.1.0/TokenSieve_0.1.0_x64-setup.exe) | Standard Windows installer |
+| [Windows Installer (.msi)](https://github.com/DtronicE/TokenSieve/releases/download/v0.1.0/TokenSieve_0.1.0_x64_en-US.msi) | Windows Installer package |
+
+Windows x64 installation has been tested successfully.
+
+> This is an early MVP. Review optimization results before using them in critical workflows.
 
 ## What it does
-- **Optimizer** — paste text or open a file; choose a model/tokenizer and a strategy (Safe / Balanced / Aggressive); see original vs optimized, a word-level diff, token counts, and a report listing every removed or rewritten segment, detected constraints and warnings.
-- **Constraint-aware** — detects requirements ("must", "do not", limits, versions, paths, URLs…) and checks each survives in the output (verbatim, or reworded with a heuristic check). Code blocks, tables, URLs, paths and numbers are protected; losses are flagged as errors.
-- **Documents** — PDF/TXT/MD/JSON/CSV; strips repeated headers/footers/page numbers; page selection; search; ask a question and get only the relevant passages (lexical BM25) with page references, scores, and an inspectable list of everything omitted.
-- **Images** — inspect, crop (drag a region), resize (aspect ratio kept), convert PNG/JPEG/WebP, quality; per-provider image-token estimates from published formulas. **No OCR yet.**
-- **History** (statistics only by default), **Settings** (dark/light/system), **Benchmarks** (runs the bundled corpus).
-- **CLI** sharing the same engine.
 
-## Honest numbers
-- Token counts are **exact only for OpenAI vocabularies** (o200k, cl100k). Claude, Gemini, Llama, Qwen, DeepSeek use proxies and are labelled approximate. → [docs/TOKEN_ESTIMATION.md](docs/TOKEN_ESTIMATION.md)
-- A high reduction is not evidence of preserved meaning. Meaning is **not** evaluated; constraint checks are lexical heuristics. → [docs/COMPRESSION.md](docs/COMPRESSION.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
-- Short or already-tight inputs often shrink 0%; the engine never returns something longer than the input. On a small document, question-focused extraction can be *larger* than the source — the app warns when so.
+- **Optimizer** — Paste text or open a file; choose a model/tokenizer and optimization strategy (Safe, Balanced, or Aggressive). Compare original and optimized text, inspect word-level differences, token counts, and a report of removed or rewritten content.
+- **Constraint-aware optimization** — Detects requirements such as "must", "do not", limits, versions, paths, and URLs. Checks whether detected constraints survive optimization. Code blocks, tables, URLs, paths, and numbers are protected where possible.
+- **Documents** — Supports PDF, TXT, MD, JSON, and CSV. Removes repeated headers, footers, and page numbers. Supports page selection, search, and question-focused passage extraction using lexical BM25, with page references and an omission report.
+- **Images** — Inspect, crop, resize, and convert PNG, JPEG, and WebP images. Includes per-provider image-token estimates based on published formulas. No OCR yet.
+- **History** — Review optimization statistics.
+- **Settings** — Dark, light, and system themes.
+- **Benchmarks** — Run the bundled benchmark corpus.
+- **CLI** — Use the same optimization engine from your terminal.
 
-## Install / run from source
-Requirements: Rust ≥ 1.92, Node 20+, and your platform's Tauri prerequisites (Linux: `libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf`; Windows: WebView2 + MSVC build tools; macOS: Xcode CLT).
+## Honest numbers and limitations
+
+TokenSieve aims to reduce input size without silently hiding what it changes.
+
+However:
+
+- Token counts are exact only for OpenAI vocabularies (`o200k_base` and `cl100k_base`). Claude, Gemini, Llama, Qwen, and DeepSeek use approximate proxies.
+- A high reduction percentage does not prove that meaning has been preserved. Meaning is not independently evaluated.
+- Constraint checks are heuristic and may miss or misclassify requirements.
+- Short or already concise inputs may produce 0% reduction.
+- The engine does not return optimized text longer than its input. Question-focused extraction can be larger than the original document; the application warns when this happens.
+
+More technical details:
+- [Token estimation](docs/TOKEN_ESTIMATION.md)
+- [Compression methodology](docs/COMPRESSION.md)
+- [Benchmark results](docs/BENCHMARKS.md)
+
+## Install and run from source
+
+### Requirements
+
+- Rust 1.92 or later
+- Node.js 20 or later
+- Platform-specific Tauri prerequisites:
+  - Linux: `libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf`
+  - Windows: WebView2 and MSVC Build Tools
+  - macOS: Xcode Command Line Tools
+
+### Run the desktop application
+
 ```bash
 npm install
-npm run tauri dev          # desktop app with hot reload
-npm run tauri build        # installers (see below)
+npm run tauri dev
+```
+
+### Build installers
+
+```bash
+npm run tauri build
+```
+
+Installers are generated under:
+
+```text
+target/release/bundle/
+```
+
+### Run the CLI
+
+```bash
 cargo run --release -p tokensieve-cli -- optimize examples/verbose_prompt.txt --mode balanced
 ```
-CLI: `optimize <file|-> [--mode safe|balanced|aggressive] [--model id] [--question "…"] [--json] [-o out]`, `count`, `compare`, `models`, `image`, `bench`. PDFs work with `--question`.
 
-## Build installers
-`npm run tauri build` produces `.deb`/`.rpm`/AppImage (Linux), `.msi`/NSIS (Windows), `.app`/`.dmg` (macOS) under `target/release/bundle/`. **Only the Linux debug binary has been run so far.** Signing: Windows needs a code-signing certificate (else SmartScreen warns); macOS needs an Apple Developer ID and notarization (else Gatekeeper blocks it). `.github/workflows/release.yml` builds all three on tag push but has **not been run**.
+CLI commands include:
+
+- `optimize` — Optimize a file or standard input.
+- `count` — Count tokens.
+- `compare` — Compare optimization strategies.
+- `models` — List supported models.
+- `image` — Inspect and estimate image token costs.
+- `bench` — Run benchmarks.
+
+Example:
+
+```bash
+cargo run --release -p tokensieve-cli -- optimize prompt.txt --mode balanced
+```
+
+Additional options:
+
+```text
+optimize <file|-> [--mode safe|balanced|aggressive] [--model id] [--question "..."] [--json] [-o out]
+```
+
+PDFs can be processed with `--question`.
+
+## Platform support
+
+| Platform | Status |
+|---|---|
+| Windows x64 | v0.1.0 installers built and installation tested |
+| Linux | Development and testing performed; release installer verification pending |
+| macOS | Build and installer verification pending |
+
+Windows installers are not currently code-signed. Windows SmartScreen may display a warning. macOS distribution will require code signing and notarization.
 
 ## Tests
+
+Run the test suites from the project root:
+
 ```bash
-cargo test                      # engine + CLI crates
-cargo test -p tokensieve-app    # desktop backend (needs GUI libs)
-npm test && npm run typecheck   # frontend
+cargo test
+cargo test -p tokensieve-app
+npm test
+npm run typecheck
 ```
-Shortcuts: Ctrl/Cmd+Enter optimize · Ctrl/Cmd+Shift+C copy · Esc closes dialogs.
+
+The desktop backend test may require platform GUI dependencies.
+
+Keyboard shortcuts:
+
+- `Ctrl/Cmd + Enter` — Optimize
+- `Ctrl/Cmd + Shift + C` — Copy
+- `Esc` — Close dialogs
 
 ## Privacy
-No network requests, no telemetry; everything runs locally; history stores statistics only unless you opt in. → [docs/PRIVACY.md](docs/PRIVACY.md)
+
+TokenSieve is designed to work locally.
+
+- No account required.
+- No API key required.
+- No cloud processing required for core functionality.
+- No telemetry.
+- History stores statistics only by default.
+
+Read the [Privacy documentation](docs/PRIVACY.md).
 
 ## Supported formats
-Text: TXT, MD, JSON, CSV/TSV, logs, source files. Documents: PDF (text-based; scanned PDFs need OCR, which is absent). Images: PNG, JPEG, WebP, GIF, BMP.
+
+| Category | Formats |
+|---|---|
+| Text | TXT, MD, JSON, CSV, TSV, logs, source files |
+| Documents | PDF (text-based) |
+| Images | PNG, JPEG, WebP, GIF, BMP |
+
+Scanned PDFs require OCR, which is not currently supported.
 
 ## Known limitations
-- No OCR; PDF text has no layout analysis (tables/columns may be flattened).
-- Cancelling cannot interrupt a PDF parse already running.
-- Constraint detection is heuristic and English-centric; may miss or mis-flag requirements.
-- Conflict detection examines the first 1,500 requirement sentences only.
-- Large-input speed: ~10 s for 4.5 MB in Balanced (release build); debug builds are much slower.
-- Windows/macOS unverified; installers unverified; CI workflows unrun.
-- Native drag-and-drop and live clipboard paths were not exercised in automated testing.
 
-## Docs
-[Architecture](docs/ARCHITECTURE.md) · [Compression](docs/COMPRESSION.md) · [Token estimation](docs/TOKEN_ESTIMATION.md) · [Privacy](docs/PRIVACY.md) · [Benchmarks](docs/BENCHMARKS.md) · [Roadmap](docs/ROADMAP.md) · [Contributing](CONTRIBUTING.md) · MIT [License](LICENSE)
+- No OCR support.
+- PDF text extraction does not preserve complex layout; tables and columns may be flattened.
+- Cancelling cannot interrupt a PDF parse already running.
+- Constraint detection is heuristic and English-centric.
+- Conflict detection examines only the first 1,500 requirement sentences.
+- Large-input processing can take several seconds. A 4.5 MB input took approximately 10 seconds in Balanced mode in a release build.
+- Native drag-and-drop and live clipboard paths have not been fully exercised in automated testing.
+- Linux and macOS release installers still require verification.
+
+## Contributing
+
+Contributions, bug reports, feature requests, and testing feedback are welcome.
+
+- [Report a bug](https://github.com/DtronicE/TokenSieve/issues)
+- [Request a feature](https://github.com/DtronicE/TokenSieve/issues)
+- [Join discussions](https://github.com/DtronicE/TokenSieve/discussions)
+- [Contributing guidelines](CONTRIBUTING.md)
+
+If you find TokenSieve useful, consider giving the repository a star and sharing it with other developers.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Compression methodology](docs/COMPRESSION.md)
+- [Token estimation](docs/TOKEN_ESTIMATION.md)
+- [Privacy](docs/PRIVACY.md)
+- [Benchmarks](docs/BENCHMARKS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md)
+- [MIT License](LICENSE)
+
+---
+
+**TokenSieve — Keep the meaning. Cut the tokens.**
+
+[GitHub Repository](https://github.com/DtronicE/TokenSieve) · [Download Latest Release](https://github.com/DtronicE/TokenSieve/releases/latest)
